@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zack and the Zombie — No Bulliez Pleaze!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--green:#44dd00;--green2:#66ff22;--cyan:#00ddff;--cyan2:#22ccff;--dark:#0a0f0a;--card:#0f1a0f;}
+body{background:var(--dark);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+.screen{display:none;width:100%;max-width:680px;min-height:100vh;flex-direction:column;align-items:center;padding:20px 16px 40px;}
+.screen.active{display:flex;}
+/* TITLE */
+#titleScreen{background:radial-gradient(ellipse at center,#0f2a0f 0%,#0a0a0a 70%);justify-content:center;gap:18px;}
+.nbz-logo{width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 0 20px #44dd00);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 20px #44dd00)}50%{filter:drop-shadow(0 0 40px #66ff22)}}
+.title-chars{display:flex;align-items:flex-end;gap:0;}
+.title-zack{height:190px;width:auto;}
+.title-z{height:274px;width:auto;}
+.start-btn{background:linear-gradient(135deg,var(--green),var(--green2));color:#000;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;letter-spacing:1px;padding:14px 44px;border:none;border-radius:50px;cursor:pointer;box-shadow:0 0 30px #44dd0088;text-transform:uppercase;transition:transform .15s,box-shadow .15s;}
+.start-btn:hover{transform:scale(1.05);box-shadow:0 0 50px #44dd00bb;}
+/* HUB */
+#hubScreen{gap:14px;}
+.hub-header{display:flex;align-items:center;gap:12px;width:100%;}
+.hub-logo{width:54px;height:54px;object-fit:contain;}
+.hub-title{color:var(--green);font-size:17px;font-weight:900;line-height:1.2;}
+.hub-title span{color:var(--cyan);}
+.hub-scene{width:100%;border-radius:18px;overflow:hidden;border:3px solid #44dd0044;position:relative;}
+.hub-scene img{width:100%;display:block;}
+.speech-zack{position:absolute;bottom:18%;left:2%;background:#fff;border-radius:14px 14px 14px 4px;padding:8px 12px;max-width:42%;font-size:11px;font-weight:700;color:#111;border:2px solid var(--cyan);}
+.speech-z{position:absolute;bottom:3%;right:2%;background:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:42%;font-size:11px;font-weight:700;color:#111;border:2px solid var(--green);}
+.mission-label{color:var(--cyan);font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:700;align-self:flex-start;}
+.game-cards{display:flex;flex-direction:column;gap:10px;width:100%;}
+.game-card{background:var(--card);border:2px solid #44dd0033;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;}
+.game-card:hover{border-color:var(--green);transform:translateX(4px);box-shadow:0 0 20px #44dd0033;}
+.card-icon{font-size:32px;width:46px;text-align:center;flex-shrink:0;}
+.card-info h3{color:var(--green2);font-size:15px;font-weight:900;margin-bottom:2px;}
+.card-info p{color:#aaa;font-size:12px;line-height:1.4;}
+.card-badge{margin-left:auto;background:var(--green);color:#000;font-size:10px;font-weight:900;padding:4px 10px;border-radius:20px;flex-shrink:0;}
+/* GAME */
+.game-screen{gap:0;padding:0;}
+.game-top{width:100%;background:var(--card);border-bottom:2px solid #44dd0033;padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.back-btn{background:none;border:2px solid #44dd0055;color:var(--green);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;cursor:pointer;}
+.back-btn:hover{border-color:var(--green);background:#44dd0011;}
+.game-title-bar{color:var(--cyan);font-weight:900;font-size:13px;letter-spacing:1px;}
+.game-body{width:100%;padding:14px;display:flex;flex-direction:column;gap:12px;}
+.scene-card{background:#111e11;border:2px solid #44dd0033;border-radius:16px;overflow:hidden;}
+.scene-emoji{padding:20px;text-align:center;font-size:48px;}
+.scene-text{padding:12px 16px;}
+.scene-text h2{color:var(--green2);font-size:16px;font-weight:900;margin-bottom:5px;}
+.scene-text p{color:#ccc;font-size:13px;line-height:1.6;}
+.reaction-bar{display:flex;gap:10px;align-items:flex-end;padding:2px 0;}
+.char-reaction{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;}
+.char-reaction img{width:auto;object-fit:contain;border-radius:10px;border:2px solid transparent;transition:border-color .3s;}
+.reaction-bar .char-reaction:first-child img{height:110px;}
+.reaction-bar .char-reaction:last-child img{height:158px;}
+.char-name{font-size:9px;color:#555;font-weight:700;letter-spacing:1px;}
+.char-bubble{background:#1a2a1a;border:2px solid #44dd0022;border-radius:10px;padding:7px 10px;font-size:11px;color:#aaa;text-align:center;flex:1;line-height:1.5;min-height:44px;display:flex;align-items:center;justify-content:center;}
+.char-bubble.green{border-color:var(--green);color:var(--green2);}
+.char-bubble.cyan{border-color:var(--cyan);color:var(--cyan2);}
+.choices{display:flex;flex-direction:column;gap:8px;}
+.choice-btn{background:#111e11;border:2px solid #44dd0033;border-radius:12px;padding:12px 16px;color:#ddd;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-align:left;cursor:pointer;line-height:1.4;transition:all .2s;}
+.choice-btn:hover:not(:disabled){border-color:var(--cyan);background:#0a1a0a;color:#fff;}
+.choice-btn.correct{border-color:var(--green);background:#0a200a;color:var(--green2);}
+.choice-btn.wrong{border-color:#cc3300;background:#1a0800;color:#ff6644;}
+.choice-btn:disabled{cursor:default;}
+.feedback-box{border-radius:14px;padding:14px 18px;text-align:center;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.good{background:#0a200a;border:2px solid var(--green);}
+.feedback-box.bad{background:#1a0800;border:2px solid #cc3300;}
+.feedback-box h3{font-size:16px;font-weight:900;margin-bottom:5px;}
+.feedback-box.good h3{color:var(--green2);}
+.feedback-box.bad h3{color:#ff6644;}
+.feedback-box p{font-size:12px;color:#ccc;line-height:1.6;}
+.next-btn{background:linear-gradient(135deg,var(--green),var(--green2));color:#000;font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;padding:11px 32px;border:none;border-radius:40px;cursor:pointer;display:none;align-self:center;}
+.next-btn.show{display:block;}
+.progress-dots{display:flex;gap:7px;justify-content:center;}
+.dot{width:9px;height:9px;border-radius:50%;background:#333;transition:background .3s;}
+.dot.done{background:var(--green);}
+.dot.active{background:var(--cyan);}
+.complete-box{background:#0f1a0f;border:3px solid var(--green);border-radius:22px;padding:28px 22px;text-align:center;width:100%;}
+.complete-box h2{color:var(--green2);font-size:26px;font-weight:900;margin-bottom:7px;}
+.complete-box p{color:#ccc;font-size:13px;line-height:1.7;margin-bottom:4px;}
+.stars{font-size:38px;letter-spacing:5px;margin-bottom:14px;}
+.nameit-score{color:var(--cyan);font-size:13px;font-weight:900;text-align:center;}
+.nameit-card{background:#111e11;border:2px solid #44dd0033;border-radius:16px;padding:18px;}
+.nameit-card .scenario{font-size:14px;color:#ddd;line-height:1.7;margin-bottom:18px;font-weight:700;}
+.nameit-btns{display:flex;gap:10px;}
+.nameit-btn{flex:1;padding:12px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;border:2px solid;cursor:pointer;transition:all .2s;}
+.nameit-btn.yes-btn{background:#0a200a;border-color:var(--green);color:var(--green2);}
+.nameit-btn.no-btn{background:#1a0808;border-color:#cc3300;color:#ff6644;}
+.nameit-btn:hover{transform:scale(1.03);}
+.hub-finale-card{border-color:var(--green) !important;background:#0a200a;}
+.game-card.completed{background:#0a1a0a;border-color:var(--green);}
+.game-card.completed .card-badge{letter-spacing:1px;}
+.reset-btn{background:transparent;border:1px solid #444;color:#888;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;padding:7px 16px;border-radius:20px;cursor:pointer;margin-top:14px;letter-spacing:1px;}
+.reset-btn:hover{border-color:#cc3300;color:#ff6644;}
+.result-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0a140a;border:1px solid #44dd0033;border-radius:10px;margin-bottom:7px;}
+.result-row .r-icon{font-size:22px;width:28px;text-align:center;}
+.result-row .r-name{flex:1;color:#ddd;font-size:13px;font-weight:700;text-align:left;}
+.result-row .r-stars{color:var(--green2);font-size:14px;font-weight:900;letter-spacing:2px;}
+.result-row .r-score{color:var(--cyan);font-size:12px;font-weight:700;min-width:38px;text-align:right;}
+/* GAME 5: FEELINGS DETECTIVE */
+.feelings-card{background:#111e11;border:2px solid #44dd0033;border-radius:16px;padding:18px 18px 16px;}
+.feelings-card .scenario{font-size:13px;color:#bbb;line-height:1.6;margin-bottom:12px;font-style:italic;}
+.feelings-card .question{font-size:15px;color:var(--green2);font-weight:900;line-height:1.4;}
+.feedback-box .z-mini{height:64px;width:auto;display:block;margin:0 auto 6px;}
+/* GAME 4: GRAB THE GOOD */
+#grabgoodScreen .game-body{padding:0;gap:0;flex:1;}
+.gg-hud{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border-bottom:2px solid #44dd0033;padding:8px 14px;flex-shrink:0;}
+.gg-hud-item{font-weight:900;font-size:13px;color:#ddd;letter-spacing:.5px;}
+.gg-hud-item.gg-kind{color:var(--green2);}
+.gg-hud-item.gg-mean{color:#ff6644;}
+.gg-hud-item.gg-miss{color:#ffaa22;}
+.gg-z{margin-left:auto;height:46px;width:auto;object-fit:contain;transition:transform .2s;}
+.gg-stage{position:relative;flex:1;width:100%;overflow:hidden;background:radial-gradient(ellipse at top,#0a1a0a 0%,#050805 80%);min-height:440px;touch-action:none;cursor:none;user-select:none;}
+.gg-word{position:absolute;top:0;left:0;background:#1a2a1a;border:2px solid #44dd0066;color:#fff;font-weight:900;font-size:16px;padding:7px 14px;border-radius:18px;white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.5px;will-change:transform;}
+.gg-hand{position:absolute;left:0;bottom:0;width:100px;height:130px;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;will-change:transform;filter:drop-shadow(0 -4px 8px #44dd0044);}
+.gg-burst{position:absolute;font-size:34px;pointer-events:none;animation:gg-burst .7s ease-out forwards;text-shadow:0 0 18px var(--green2),0 0 32px var(--green);}
+.gg-crack{position:absolute;font-size:34px;pointer-events:none;animation:gg-crack .7s ease-out forwards;}
+.gg-pop{position:absolute;font-weight:900;font-size:20px;pointer-events:none;animation:gg-pop .9s ease-out forwards;}
+.gg-pop.kind{color:var(--green2);text-shadow:0 0 10px var(--green);}
+.gg-pop.mean{color:#ff6644;text-shadow:0 0 10px #cc3300;}
+.gg-spark{position:absolute;width:8px;height:8px;background:var(--green2);border-radius:50%;box-shadow:0 0 12px var(--green2),0 0 20px var(--green);pointer-events:none;animation:gg-spark .7s ease-out forwards;}
+@keyframes gg-burst{0%{opacity:1;transform:scale(.4) rotate(-15deg);}50%{opacity:1;transform:scale(1.6) rotate(8deg);}100%{opacity:0;transform:scale(2.2) rotate(20deg);}}
+@keyframes gg-crack{0%{opacity:1;transform:scale(.5) rotate(-10deg);}40%{opacity:1;transform:scale(1.3) rotate(8deg);}100%{opacity:0;transform:scale(1.5) rotate(-5deg) translateY(24px);}}
+@keyframes gg-pop{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-46px);}}
+@keyframes gg-spark{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2);}}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="titleScreen">
+  <img class="nbz-logo" id="logoImg" alt="NBZ">
+  <div class="title-chars">
+    <img class="title-zack" id="titleZack" alt="Zack">
+    <img class="title-z" id="titleZ" alt="Z">
+  </div>
+  <div style="text-align:center">
+    <div style="color:var(--green);font-size:26px;font-weight:900;line-height:1.1">Zack &amp; the Zombie</div>
+    <div style="color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:5px">A No Bulliez Pleaze! Adventure</div>
+  </div>
+  <button class="start-btn" onclick="goTo('hubScreen')">Let's Learn! 🧠</button>
+</div>
+
+<div class="screen" id="hubScreen">
+  <div class="hub-header">
+    <img class="hub-logo" id="hubLogo" alt="NBZ">
+    <div class="hub-title">Zack &amp; the Zombie<br><span>Learning Lab</span></div>
+  </div>
+  <div class="hub-scene">
+    <img id="hubImg" alt="Zack and Z at chalkboard">
+    <div class="speech-zack">Hey! Ready to learn some cool stuff with Z and me?</div>
+    <div class="speech-z">Braaains... I mean — let's GO! 🧠💚</div>
+  </div>
+  <div class="mission-label">Choose a Mission</div>
+  <div class="game-cards">
+    <div class="game-card" data-game="leftout" onclick="startGame('leftout')">
+      <div class="card-icon">🍽️</div>
+      <div class="card-info"><h3>Nobody Sits Alone</h3><p>Someone is sitting alone at lunch. What would YOU do?</p></div>
+      <div class="card-badge">GO!</div>
+    </div>
+    <div class="game-card" data-game="speakup" onclick="startGame('speakup')">
+      <div class="card-icon">📣</div>
+      <div class="card-info"><h3>Speak Up!</h3><p>Someone's being teased on the playground. Be an upstander!</p></div>
+      <div class="card-badge">GO!</div>
+    </div>
+    <div class="game-card" data-game="feelings" onclick="startGame('feelings')">
+      <div class="card-icon">💭</div>
+      <div class="card-info"><h3>Feelings Detective</h3><p>Read the clues. Can you figure out how someone really feels?</p></div>
+      <div class="card-badge">GO!</div>
+    </div>
+    <div class="game-card" data-game="nameit" onclick="startGame('nameit')">
+      <div class="card-icon">🔍</div>
+      <div class="card-info"><h3>Name It!</h3><p>Can you tell the difference between bullying and just being mean?</p></div>
+      <div class="card-badge">GO!</div>
+    </div>
+    <div class="game-card" data-game="grabgood" onclick="startGame('grabgood')">
+      <div class="card-icon">✋</div>
+      <div class="card-info"><h3>Grab the Good</h3><p>Words drift down — grab the kind ones, dodge the mean ones!</p></div>
+      <div class="card-badge">GO!</div>
+    </div>
+    <div class="game-card hub-finale-card" id="hubFinaleCard" style="display:none" onclick="goTo('resultsScreen')">
+      <div class="card-icon">🏆</div>
+      <div class="card-info"><h3>See Final Results</h3><p>You completed all four missions! Check out your stars.</p></div>
+      <div class="card-badge">VIEW</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen game-screen" id="leftoutScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">🍽️ Nobody Sits Alone</span></div>
+  <div class="game-body" id="leftoutBody"></div>
+</div>
+
+<div class="screen game-screen" id="speakupScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">📣 Speak Up!</span></div>
+  <div class="game-body" id="speakupBody"></div>
+</div>
+
+<div class="screen game-screen" id="feelingsScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">💭 Feelings Detective</span></div>
+  <div class="game-body" id="feelingsBody"></div>
+</div>
+
+<div class="screen game-screen" id="nameitScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">🔍 Name It!</span></div>
+  <div class="game-body" id="nameitBody"></div>
+</div>
+
+<div class="screen game-screen" id="grabgoodScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">✋ Grab the Good</span></div>
+  <div class="game-body" id="grabgoodBody"></div>
+</div>
+
+<div class="screen game-screen" id="resultsScreen">
+  <div class="game-top"><button class="back-btn" onclick="goTo('hubScreen')">← Back</button><span class="game-title-bar">🏆 Final Results</span></div>
+  <div class="game-body" id="resultsBody"></div>
+</div>
+
+<script>
+
+const IMGS = {
+  zack_happy:     "assets/characters/zack-happy.png",
+  zack_worried:   "assets/characters/zack-worried.png",
+  zack_confident: "assets/characters/zack-confident.png",
+  z_happy:        "assets/characters/z-happy.png",
+  z_sad:          "assets/characters/z-sad.png",
+  z_thinking:     "assets/characters/z-thinking.png",
+  hand_open:      "assets/characters/zombie-hand-open.png",
+  hand_closed:    "assets/characters/zombie-hand-closed.png"
+};
+const HUB_IMG  = "assets/hub-bg.jpg";
+const LOGO_IMG = "assets/logo.png";
+
+
+// Set images after assets load
+window.onload = function() {
+  document.getElementById('logoImg').src   = LOGO_IMG;
+  document.getElementById('hubLogo').src   = LOGO_IMG;
+  document.getElementById('hubImg').src    = HUB_IMG;
+  document.getElementById('titleZack').src = IMGS.zack_happy;
+  document.getElementById('titleZ').src    = IMGS.z_happy;
+  new Image().src = IMGS.hand_open;
+  new Image().src = IMGS.hand_closed;
+};
+
+function goTo(id){
+  const current = document.querySelector('.screen.active');
+  if(current && current.id === 'grabgoodScreen' && id !== 'grabgoodScreen'){
+    grabgood.stop();
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='hubScreen') refreshHub();
+  if(id==='resultsScreen') renderResults();
+  window.scrollTo(0,0);
+}
+
+const results = {};
+const PROGRESS_KEY = 'nbz_progress';
+function loadProgress(){
+  try {
+    const saved = localStorage.getItem(PROGRESS_KEY);
+    if(saved) Object.assign(results, JSON.parse(saved));
+  } catch(e) {}
+}
+function saveProgress(){
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(results)); }
+  catch(e) {}
+}
+loadProgress();
+function allDone(){ return !!(results.leftout && results.speakup && results.feelings && results.nameit && results.grabgood); }
+function refreshHub(){
+  const finale = document.getElementById('hubFinaleCard');
+  if(finale) finale.style.display = allDone() ? 'flex' : 'none';
+  ['leftout','speakup','feelings','nameit','grabgood'].forEach(key => {
+    const card = document.querySelector(`[data-game="${key}"]`);
+    if(!card) return;
+    const badge = card.querySelector('.card-badge');
+    const r = results[key];
+    if(r){
+      badge.textContent = '⭐'.repeat(starTier(r.score, r.total));
+      card.classList.add('completed');
+    } else {
+      badge.textContent = 'GO!';
+      card.classList.remove('completed');
+    }
+  });
+}
+function resetProgress(){
+  if(confirm("Reset all progress? This can't be undone.")){
+    Object.keys(results).forEach(k => delete results[k]);
+    try { localStorage.removeItem(PROGRESS_KEY); } catch(e) {}
+    goTo('hubScreen');
+  }
+}
+function startGame(g){
+  if(g==='leftout'){leftout.start();goTo('leftoutScreen');}
+  if(g==='speakup'){speakup.start();goTo('speakupScreen');}
+  if(g==='feelings'){feelings.start();goTo('feelingsScreen');}
+  if(g==='nameit'){nameit.start();goTo('nameitScreen');}
+  if(g==='grabgood'){goTo('grabgoodScreen');grabgood.start();}
+}
+
+// ── GAME ENGINE ───────────────────────────────────────────────────────────────
+function Game(questions, opts) {
+  let step = 0, score = 0;
+
+  function render() {
+    const body = document.getElementById(opts.bodyId);
+    if (step >= questions.length) {
+      body.innerHTML = complete(score, questions.length, opts.gameKey);
+      return;
+    }
+    const q = questions[step];
+    const p = opts.prefix;
+    const progress = opts.progressHTML(step, questions.length, score);
+    const card = opts.questionCardHTML(q);
+    const reactionBar = opts.omitReactionBar ? '' : `
+      <div class="reaction-bar">
+        <div class="char-reaction"><img id="${p}_zi" src="${IMGS.zack_worried}" alt="Zack"><div class="char-name">ZACK</div></div>
+        <div class="char-bubble cyan" id="${p}_zb">${opts.cyanPre(q)}</div>
+        <div class="char-bubble green" id="${p}_zb2">${opts.greenPre}</div>
+        <div class="char-reaction"><img id="${p}_zi2" src="${IMGS.z_thinking}" alt="Z"><div class="char-name">Z</div></div>
+      </div>`;
+    const choices = opts.choicesHTML(q);
+    const tail = `<div class="feedback-box" id="${p}_fb"></div>
+                  <button class="next-btn" id="${p}_nb">Next →</button>`;
+    body.innerHTML = opts.reactionBarFirst
+      ? progress + reactionBar + card + choices + tail
+      : progress + card + reactionBar + choices + tail;
+
+    body.querySelectorAll(opts.choiceSelector).forEach((btn, i) => {
+      btn.addEventListener('click', () => pick(i));
+    });
+    document.getElementById(`${p}_nb`).addEventListener('click', () => { step++; render(); });
+  }
+
+  function pick(i) {
+    const q = questions[step];
+    const result = opts.evaluate(q, i);
+    if (result.correct) score++;
+
+    const body = document.getElementById(opts.bodyId);
+    body.querySelectorAll(opts.choiceSelector).forEach((btn, j) => {
+      btn.disabled = true;
+      if (j === i) btn.classList.add(result.correct ? 'correct' : 'wrong');
+    });
+
+    const rx = opts.reactionFor(q, result.correct);
+    const p = opts.prefix;
+    if (!opts.omitReactionBar) {
+      document.getElementById(`${p}_zi`).src = IMGS[rx.zack];
+      document.getElementById(`${p}_zi2`).src = IMGS[rx.z];
+      document.getElementById(`${p}_zb`).textContent = rx.zm2;
+      document.getElementById(`${p}_zb2`).textContent = rx.zm;
+    }
+
+    const fb = document.getElementById(`${p}_fb`);
+    fb.className = 'feedback-box show ' + (result.correct ? 'good' : 'bad');
+    const zAvatar = opts.omitReactionBar ? `<img class="z-mini" src="${IMGS[rx.z]}" alt="Z">` : '';
+    fb.innerHTML = `${zAvatar}<h3>${result.correct ? opts.correctTitle : opts.wrongTitle}</h3><p>${result.feedback}</p>`;
+    document.getElementById(`${p}_nb`).classList.add('show');
+  }
+
+  return { start() { step = 0; score = 0; render(); } };
+}
+
+// ── GAME 1: NOBODY SITS ALONE ─────────────────────────────────────────────────
+const G1=[
+  {emoji:'🍽️',bg:'#1a1200',title:'Lunchtime',
+   story:'You walk into the cafeteria and see Maya sitting all by herself at the end of a long table. She stares at her food. Nobody is talking to her.',
+   question:'What do you do?',
+   choices:[
+     {text:'😊 Walk over and ask if you can sit with her',correct:true,
+      feedback:'Amazing! Just sitting with someone can change their whole day. That’s empathy in action!'},
+     {text:'🤷 Sit with your usual friends and ignore it',correct:false,
+      feedback:'It’s easy to look away — but Maya is feeling really lonely. Even a small hello can make a big difference.'},
+     {text:'😂 Point her out and laugh with your friends',correct:false,
+      feedback:'That would really hurt Maya. Everyone deserves to feel welcome and included.'},
+   ],
+   good:{z:'z_happy',zack:'zack_happy',zm:'BRAINS! I mean — YES! You’re a real friend! 💚',zm2:'That’s what being kind looks like!'},
+   bad:{z:'z_sad',zack:'zack_worried',zm:'...that made my broken heart sadder. 💔',zm2:'We can do better. Let’s try again!'},
+  },
+  {emoji:'🤔',bg:'#0a1200',title:'How Does Maya Feel?',
+   story:'You sat with Maya! She smiles shyly. But she’s quiet and keeps looking at her hands.',
+   question:'What do you think Maya is feeling right now?',
+   choices:[
+     {text:'😟 Nervous and maybe a little lonely',correct:true,
+      feedback:'Yes! Recognizing how someone else feels is called empathy. It helps you know how to be a good friend.'},
+     {text:'😡 Angry at you for sitting down',correct:false,
+      feedback:'Maya isn’t angry — she’s likely nervous and hoping you’ll be kind. Looking at feelings closely helps us understand each other.'},
+     {text:'😐 She doesn’t feel anything',correct:false,
+      feedback:'Everyone has feelings, even when they don’t show them. Maya is likely feeling nervous and hopeful right now.'},
+   ],
+   good:{z:'z_happy',zack:'zack_happy',zm:'You READ the room! Super smart! 🧠💚',zm2:'Empathy means you notice how others feel!'},
+   bad:{z:'z_thinking',zack:'zack_worried',zm:'Hmm... let’s look a little closer...',zm2:'Feelings are real, even when they’re hidden!'},
+  },
+  {emoji:'💬',bg:'#0a1500',title:'Breaking the Ice',
+   story:'Maya is still quiet. You want to help her feel comfortable. You have one minute before lunch ends.',
+   question:'What’s the BEST thing to say?',
+   choices:[
+     {text:'😊 "I like your backpack! Do you like art?"',correct:true,
+      feedback:'Perfect! Noticing something specific and asking a question gives Maya an easy way into the conversation. Friendship superpower!'},
+     {text:'😬 "Why don’t you have any friends?"',correct:false,
+      feedback:'Even if curious, that question would embarrass Maya. Kind words open doors — unkind ones close them.'},
+     {text:'🤐 Sit in silence and eat your food',correct:false,
+      feedback:'Silence can feel awkward for someone who’s alone. A small question or compliment can open the door to friendship!'},
+   ],
+   good:{z:'z_happy',zack:'zack_confident',zm:'NEW FRIEND UNLOCKED! 🎉 You did it!',zm2:'That’s how friendships start — one kind word!'},
+   bad:{z:'z_sad',zack:'zack_worried',zm:'Ohhh... that one stings a little...',zm2:'Kind words are the key to connection!'},
+  },
+];
+
+const leftout = Game(G1, {
+  bodyId: 'leftoutBody',
+  prefix: 'g1',
+  gameKey: 'leftout',
+  greenPre: 'What will you choose?',
+  cyanPre: q => q.question,
+  correctTitle: 'Great choice! 🌟',
+  wrongTitle: 'Let’s think again...',
+  choiceSelector: '.choice-btn',
+  progressHTML: (step, total) =>
+    `<div class="progress-dots">${Array.from({length: total}, (_, i) =>
+      `<div class="dot ${i < step ? 'done' : i === step ? 'active' : ''}"></div>`).join('')}</div>`,
+  questionCardHTML: q =>
+    `<div class="scene-card">
+      <div class="scene-emoji" style="background:${q.bg}">${q.emoji}</div>
+      <div class="scene-text"><h2>${q.title}</h2><p>${q.story}</p></div>
+    </div>`,
+  choicesHTML: q =>
+    `<div class="choices">${q.choices.map(c => `<button class="choice-btn">${c.text}</button>`).join('')}</div>`,
+  evaluate: (q, i) => ({ correct: q.choices[i].correct, feedback: q.choices[i].feedback }),
+  reactionFor: (q, correct) => correct ? q.good : q.bad,
+});
+
+// ── GAME 2: SPEAK UP ─────────────────────────────────────────────────────────
+const G2=[
+  {emoji:'😟',bg:'#0a0f00',title:'The Playground',
+   story:'During recess, you see two kids making fun of Jordan’s shoes. Jordan looks like they want to disappear. The other kids are laughing.',
+   question:'You see what’s happening. What do you do first?',
+   choices:[
+     {text:'🦸 Walk over and stand next to Jordan',correct:true,
+      feedback:'Standing next to someone shows them they’re not alone. Sometimes your presence alone is enough to stop a bully.'},
+     {text:'📱 Pull out your phone and record it',correct:false,
+      feedback:'Recording makes it worse and can embarrass Jordan more. Being an upstander means taking action to help, not film.'},
+     {text:'👀 Watch from far away to see what happens',correct:false,
+      feedback:'Staying on the sidelines lets the bullying continue. Jordan needs someone to step up right now.'},
+   ],
+   good:{z:'z_happy',zack:'zack_confident',zm:'UPSTANDER ALERT! You showed up! 💚',zm2:'Standing next to someone is powerful!'},
+   bad:{z:'z_sad',zack:'zack_worried',zm:'Jordan really needs help right now...',zm2:'Being an upstander means taking action!'},
+  },
+  {emoji:'💬',bg:'#0a1000',title:'What to Say',
+   story:'You’re standing next to Jordan. The kids making fun are still laughing. You want to say something.',
+   question:'What’s the BEST thing to say?',
+   choices:[
+     {text:'😤 "That’s not cool. Stop it."',correct:true,
+      feedback:'Simple, direct, and calm. You don’t need big speeches — clear words spoken calmly are the most powerful.'},
+     {text:'😡 "I’m going to tell everyone how mean you are!"',correct:false,
+      feedback:'Threatening back can escalate things. Calm and clear is safer and more effective for everyone.'},
+     {text:'🤫 Whisper "just ignore them" to Jordan',correct:false,
+      feedback:'"Ignore them" puts all the work on Jordan. Speaking to the bullies directly sends a clearer message that this isn’t okay.'},
+   ],
+   good:{z:'z_happy',zack:'zack_confident',zm:'SHORT. CLEAR. POWERFUL. Love it! 🔥',zm2:'Calm words hit harder than yelling!'},
+   bad:{z:'z_thinking',zack:'zack_worried',zm:'Hmm... that might make things trickier...',zm2:'Simple and calm is the power move!'},
+  },
+  {emoji:'🤝',bg:'#0a1200',title:'After It Stops',
+   story:'The bullies walked away. Jordan is standing there quietly. You did something brave.',
+   question:'The bullying stopped. Now what?',
+   choices:[
+     {text:'💬 "Hey — are you okay?"',correct:true,
+      feedback:'YES! Checking in after shows Jordan you genuinely care — not just that you wanted to look like a hero. Real upstanders follow through.'},
+     {text:'🏆 Walk away proud of yourself',correct:false,
+      feedback:'You did something great — but Jordan might still be hurting. Taking 30 seconds to check in makes a huge difference.'},
+     {text:'😤 Go find a teacher to punish the bullies',correct:false,
+      feedback:'Telling a trusted adult can be the right move — but first, make sure Jordan is okay. They need support right now.'},
+   ],
+   good:{z:'z_happy',zack:'zack_happy',zm:'That’s REAL friendship! That’s the move! 💚💚',zm2:'Checking in = true upstander energy!'},
+   bad:{z:'z_thinking',zack:'zack_worried',zm:'Jordan’s still standing there alone though...',zm2:'The follow-through matters just as much!'},
+  },
+];
+
+const speakup = Game(G2, {
+  bodyId: 'speakupBody',
+  prefix: 'g2',
+  gameKey: 'speakup',
+  greenPre: 'Be an upstander!',
+  cyanPre: q => q.question,
+  correctTitle: 'Upstander! 🦸',
+  wrongTitle: 'Let’s think again...',
+  choiceSelector: '.choice-btn',
+  progressHTML: (step, total) =>
+    `<div class="progress-dots">${Array.from({length: total}, (_, i) =>
+      `<div class="dot ${i < step ? 'done' : i === step ? 'active' : ''}"></div>`).join('')}</div>`,
+  questionCardHTML: q =>
+    `<div class="scene-card">
+      <div class="scene-emoji" style="background:${q.bg}">${q.emoji}</div>
+      <div class="scene-text"><h2>${q.title}</h2><p>${q.story}</p></div>
+    </div>`,
+  choicesHTML: q =>
+    `<div class="choices">${q.choices.map(c => `<button class="choice-btn">${c.text}</button>`).join('')}</div>`,
+  evaluate: (q, i) => ({ correct: q.choices[i].correct, feedback: q.choices[i].feedback }),
+  reactionFor: (q, correct) => correct ? q.good : q.bad,
+});
+
+// ── GAME 3: NAME IT ───────────────────────────────────────────────────────────
+const G3=[
+  {s:'Alex calls Sam the same mean nickname every single day at school, and Sam has asked him to stop.',b:true,
+   e:'This IS bullying. It’s repeated, it’s intentional, and Sam asked it to stop but Alex keeps doing it anyway.'},
+  {s:'During a soccer game, two players argue about whether the ball was in bounds.',b:false,
+   e:'This is a normal disagreement. Arguments happen — it doesn’t automatically mean someone is being bullied.'},
+  {s:'A group of kids makes fun of someone’s lunch every day and won’t let them sit at their table.',b:true,
+   e:'Yes — this is bullying. It’s repeated, involves a group, and is designed to exclude and hurt.'},
+  {s:'Two best friends joke around and tease each other about silly stuff. Both are laughing.',b:false,
+   e:'When both people feel good about it, that’s friendly teasing — not bullying. The key: does it feel okay or does it hurt?'},
+  {s:'Someone sends mean texts about a classmate to the whole grade chat.',b:true,
+   e:'This is cyberbullying — bullying that happens online or through devices. It’s harmful and spreads fast.'},
+  {s:'Two kids bump into each other in the hallway by accident and one says sorry.',b:false,
+   e:'Accidents happen! This is not bullying — nobody meant to hurt anyone.'},
+  {s:'Every time Jamie raises her hand in class, the same kids roll their eyes and groan loudly.',b:true,
+   e:'Yes — this is bullying. It’s repeated, it’s meant to embarrass Jamie, and it happens in front of others.'},
+];
+
+const nameit = Game(G3, {
+  bodyId: 'nameitBody',
+  prefix: 'g3',
+  gameKey: 'nameit',
+  reactionBarFirst: true,
+  greenPre: 'Think carefully...',
+  cyanPre: () => 'Is this bullying?',
+  correctTitle: 'Correct! 🎯',
+  wrongTitle: 'Not quite!',
+  choiceSelector: '.nameit-btn',
+  progressHTML: (step, total, score) =>
+    `<div class="nameit-score">Question ${step+1} of ${total} &nbsp;|&nbsp; Score: ${score}</div>`,
+  questionCardHTML: q =>
+    `<div class="nameit-card">
+      <div class="scenario">${q.s}</div>
+      <div class="nameit-btns">
+        <button class="nameit-btn yes-btn">✅ Yes, bullying</button>
+        <button class="nameit-btn no-btn">❌ Not bullying</button>
+      </div>
+    </div>`,
+  choicesHTML: () => '',
+  evaluate: (q, i) => ({ correct: (i === 0) === q.b, feedback: q.e }),
+  reactionFor: (q, correct) => correct
+    ? { zack: 'zack_happy',   z: 'z_happy',    zm: 'You’re getting good at this!',     zm2: 'Nailed it! 🎯' }
+    : { zack: 'zack_worried', z: 'z_thinking', zm: 'Every question makes you smarter!', zm2: 'Let’s learn from this one...' },
+});
+
+// ── GAME 5: FEELINGS DETECTIVE ────────────────────────────────────────────────
+const G5=[
+  {scenario:"Sam usually talks a lot at lunch, but today he's just pushing food around his plate and not looking up.",
+   question:"How is Sam probably feeling?",
+   choices:["😞 Sad or upset about something","😴 Just sleepy","😡 Angry at his lunch","🤷 He doesn't feel anything"],
+   correct:0,
+   feedback:{right:"Yes! When someone gets quiet and stops doing what they usually do, it often means something's bothering them.",
+             wrong:"Sometimes people get quiet when something's hurting them inside. Look for changes in how they usually act."}},
+  {scenario:"Riley got picked last for the team again. Her shoulders slump and her face turns red as she walks over.",
+   question:"What is Riley most likely feeling?",
+   choices:["🙄 Bored","😳 Embarrassed and hurt","😄 Happy to play","😠 Mad at the teacher"],
+   correct:1,
+   feedback:{right:"Right. Being picked last over and over can really hurt — even if no one says anything mean.",
+             wrong:"Watch her body — slumped shoulders, red face. That's what embarrassed and hurt usually looks like."}},
+  {scenario:"Marcus laughs really loud at a joke, but he keeps looking around to see if other kids are laughing too.",
+   question:"What might Marcus actually be feeling?",
+   choices:["😂 Really happy","😬 Worried about fitting in","😴 Tired","🤩 Excited about the joke"],
+   correct:1,
+   feedback:{right:"Good eye. When someone checks if others are laughing, they're often worried about belonging — not just enjoying the joke.",
+             wrong:"Sometimes people act extra happy on the outside when they're nervous on the inside. Marcus is watching the room."}},
+  {scenario:"A new kid named Jordan is standing by the wall during recess, watching everyone play but not joining in.",
+   question:"What is Jordan probably feeling?",
+   choices:["🙂 Just likes watching","😶 Shy and unsure","😎 Too cool to play","😤 Mad"],
+   correct:1,
+   feedback:{right:"Yes! New kids often want to join but don't know how to start. Standing on the edge usually means 'I want in but I'm scared.'",
+             wrong:"Most kids who watch from the wall want to play but feel too unsure to ask. Jordan's probably hoping someone notices."}},
+  {scenario:"Your friend Alex just failed a test he studied really hard for. He's sitting at his desk staring at the paper.",
+   question:"What might Alex need right now?",
+   choices:["📢 Loud cheering up","🤫 Quiet company and a kind word","📚 A lecture about studying better","🚶 To be left totally alone"],
+   correct:1,
+   feedback:{right:"Right. When someone's disappointed, they usually need to know you're there — not advice, not noise.",
+             wrong:"When people are sad, big energy can feel overwhelming. Quiet presence often helps more than fixing."}},
+  {scenario:"Your classmate Priya is crying because someone called her a mean name. A few kids are walking by.",
+   question:"What would help Priya most?",
+   choices:["🚶 Walk past — it's not your problem","💪 Yell at the kid who said it","🤝 Sit with her and ask if she's okay","📱 Take a video to show the teacher"],
+   correct:2,
+   feedback:{right:"Yes! Being there for someone who's hurting matters more than getting back at whoever caused it.",
+             wrong:"When someone's been hurt by words, the first thing they need is to feel not alone. Sitting with her shows you care."}},
+  {scenario:"Your friend Devon keeps interrupting everyone today and acting really hyper. You can tell something's up.",
+   question:"What might help Devon?",
+   choices:["😡 Tell him to shut up","🙄 Ignore him until he stops","💬 Gently ask him if he's okay","🏃 Avoid him for the day"],
+   correct:2,
+   feedback:{right:"Good. When someone's acting differently, asking with kindness opens the door. They might really need to talk.",
+             wrong:"When someone's acting 'off,' it usually means something's going on inside. A kind question is way more powerful than ignoring or scolding."}},
+  {scenario:"You see a kid sitting alone at lunch every single day. They never seem to talk to anyone.",
+   question:"What's the kindest first step?",
+   choices:["👋 Sit down and just say hi","📣 Announce to everyone they're alone","🤷 Mind your own business","👀 Watch from your table to see what happens"],
+   correct:0,
+   feedback:{right:"Yes! A simple 'hi' is huge. You don't have to fix everything — just be the one who shows up.",
+             wrong:"Big gestures can feel scary. A quiet, friendly 'hi' is small but powerful — and it tells them they're not invisible."}},
+];
+
+const feelings = Game(G5, {
+  bodyId: 'feelingsBody',
+  prefix: 'g5',
+  gameKey: 'feelings',
+  omitReactionBar: true,
+  greenPre: '',
+  cyanPre: () => '',
+  correctTitle: 'Great detective work! 🔍',
+  wrongTitle: 'Let’s look again...',
+  choiceSelector: '.choice-btn',
+  progressHTML: (step, total) =>
+    `<div class="progress-dots">${Array.from({length: total}, (_, i) =>
+      `<div class="dot ${i < step ? 'done' : i === step ? 'active' : ''}"></div>`).join('')}</div>`,
+  questionCardHTML: q =>
+    `<div class="feelings-card">
+      <div class="scenario">${q.scenario}</div>
+      <div class="question">${q.question}</div>
+    </div>`,
+  choicesHTML: q =>
+    `<div class="choices">${q.choices.map(c => `<button class="choice-btn">${c}</button>`).join('')}</div>`,
+  evaluate: (q, i) => ({
+    correct: i === q.correct,
+    feedback: i === q.correct ? q.feedback.right : q.feedback.wrong
+  }),
+  reactionFor: (q, correct) => correct
+    ? { z: 'z_happy',    zack: 'zack_happy',   zm: '', zm2: '' }
+    : { z: 'z_thinking', zack: 'zack_worried', zm: '', zm2: '' },
+});
+
+// ── GAME 4: GRAB THE GOOD ─────────────────────────────────────────────────────
+const KIND_WORDS = ["kind","brave","listen","share","include","help","friend","calm","encourage","support","respect","gentle","smile","hug","welcome","care","patient","honest","fair","thoughtful","cheer","defend","stand-up","accept","forgive","peace","love","trust","learn","hope"];
+const MEAN_WORDS = ["dumb","stupid","loser","weirdo","freak","ugly","gross","hate","shut-up","idiot","lame","baby","crybaby","nerd","geek","boring","worthless","annoying","jerk","pest","brat","fake","mean"];
+
+const grabgood = (() => {
+  const ROUND_MS = 60000;
+  const HAND_W = 100;
+  const TARGET_SCORE = 12;
+  const MISS_LIMIT = 5;
+
+  let stage, hand, timerEl, kindEl, meanEl, missEl, zEl;
+  let words = [];
+  let rafId = null, lastT = 0, elapsedMs = 0, spawnTimer = 0;
+  let kindGrabs = 0, meanGrabs = 0, missedKind = 0;
+  let pointerX = 0, running = false;
+  let handTimer = null, zResetTimer = null;
+
+  function build(){
+    document.getElementById('grabgoodBody').innerHTML = `
+      <div class="gg-hud">
+        <div class="gg-hud-item">⏱ <span id="gg_t">60</span>s</div>
+        <div class="gg-hud-item gg-kind">⚡ <span id="gg_k">0</span></div>
+        <div class="gg-hud-item gg-mean">💔 <span id="gg_m">0</span></div>
+        <div class="gg-hud-item gg-miss">💨 <span id="gg_x">0/${MISS_LIMIT}</span></div>
+        <img class="gg-z" id="gg_z" alt="Z">
+      </div>
+      <div class="gg-stage" id="gg_stage">
+        <img class="gg-hand" id="gg_hand" alt="">
+      </div>`;
+    stage   = document.getElementById('gg_stage');
+    hand    = document.getElementById('gg_hand');
+    timerEl = document.getElementById('gg_t');
+    kindEl  = document.getElementById('gg_k');
+    meanEl  = document.getElementById('gg_m');
+    missEl  = document.getElementById('gg_x');
+    zEl     = document.getElementById('gg_z');
+    hand.src = IMGS.hand_open;
+    zEl.src  = IMGS.z_thinking;
+  }
+
+  function start(){
+    build();
+    words = [];
+    kindGrabs = 0; meanGrabs = 0; missedKind = 0;
+    elapsedMs = 0; spawnTimer = 0;
+    pointerX = stage.clientWidth / 2;
+    running = true;
+    updateHand();
+    stage.addEventListener('pointermove', onPointerMove);
+    stage.addEventListener('pointerdown', onPointerDown);
+    lastT = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stop(){
+    if(!running && !rafId) return;
+    running = false;
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if(handTimer){ clearTimeout(handTimer); handTimer = null; }
+    if(zResetTimer){ clearTimeout(zResetTimer); zResetTimer = null; }
+    if(stage){
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerdown', onPointerDown);
+    }
+    words.forEach(w => w.el.remove());
+    words = [];
+  }
+
+  function onPointerMove(e){
+    const r = stage.getBoundingClientRect();
+    pointerX = e.clientX - r.left;
+    updateHand();
+  }
+  function onPointerDown(e){
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    pointerX = e.clientX - r.left;
+    updateHand();
+    grabAt();
+  }
+
+  function updateHand(){
+    if(!stage) return;
+    const sw = stage.clientWidth;
+    let x = pointerX - HAND_W/2;
+    x = Math.max(0, Math.min(sw - HAND_W, x));
+    hand.style.transform = `translateX(${x}px)`;
+  }
+
+  function tick(t){
+    if(!running) return;
+    const dt = Math.min(0.1, (t - lastT) / 1000);
+    lastT = t;
+    elapsedMs += dt * 1000;
+
+    timerEl.textContent = Math.max(0, Math.ceil((ROUND_MS - elapsedMs) / 1000));
+    if(elapsedMs >= ROUND_MS){ finish(); return; }
+
+    const phase = elapsedMs / ROUND_MS;
+    spawnTimer -= dt * 1000;
+    if(spawnTimer <= 0){
+      spawnTimer = 1700 - 1200 * phase;
+      spawnWord(phase);
+    }
+
+    const sh = stage.clientHeight;
+    let triggeredGameOver = false;
+    for(let i = words.length - 1; i >= 0; i--){
+      const w = words[i];
+      w.y += w.vy * dt;
+      w.el.style.transform = `translate3d(${w.x}px, ${w.y}px, 0)`;
+      if(w.y > sh + 40){
+        if(w.kind){
+          missedKind++;
+          missEl.textContent = `${missedKind}/${MISS_LIMIT}`;
+          if(missedKind >= MISS_LIMIT) triggeredGameOver = true;
+        }
+        w.el.remove();
+        words.splice(i, 1);
+      }
+    }
+    if(triggeredGameOver){ finish(true); return; }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function spawnWord(phase){
+    const isKind = Math.random() < (0.6 - 0.05 * phase);
+    const list = isKind ? KIND_WORDS : MEAN_WORDS;
+    const text = list[Math.floor(Math.random() * list.length)];
+    const el = document.createElement('div');
+    el.className = 'gg-word';
+    el.textContent = text;
+    stage.appendChild(el);
+    const wW = el.offsetWidth;
+    const sw = stage.clientWidth;
+    const x = Math.random() * Math.max(0, sw - wW);
+    const speed = 60 + 230 * phase;
+    el.style.transform = `translate3d(${x}px, -40px, 0)`;
+    words.push({ el, x, y: -40, vy: speed, kind: isKind });
+  }
+
+  function grabAt(){
+    closeFist();
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    const handLeft = Math.max(0, Math.min(sw - HAND_W, pointerX - HAND_W/2));
+    const handRight = handLeft + HAND_W;
+    const handH = hand.offsetHeight || 130;
+    const grabTop = sh - handH - 6;
+    const grabBot = sh - handH + 50;
+
+    const hits = [];
+    for(let i = 0; i < words.length; i++){
+      const w = words[i];
+      const wW = w.el.offsetWidth;
+      const wH = w.el.offsetHeight;
+      if(w.x + wW > handLeft && w.x < handRight && w.y + wH > grabTop && w.y < grabBot){
+        hits.push(i);
+      }
+    }
+    if(!hits.length) return;
+
+    let anyKind = false, anyMean = false;
+    for(let k = hits.length - 1; k >= 0; k--){
+      const i = hits[k];
+      const w = words[i];
+      const cx = w.x + w.el.offsetWidth / 2;
+      const cy = w.y + w.el.offsetHeight / 2;
+      w.el.remove();
+      words.splice(i, 1);
+      if(w.kind){ kindGrabs++; anyKind = true; burst(cx, cy, true); }
+      else      { meanGrabs++; anyMean = true; burst(cx, cy, false); }
+    }
+    kindEl.textContent = kindGrabs;
+    meanEl.textContent = meanGrabs;
+    if(anyMean) zReact('z_sad');
+    else if(anyKind) zReact('z_happy');
+  }
+
+  function closeFist(){
+    hand.src = IMGS.hand_closed;
+    if(handTimer) clearTimeout(handTimer);
+    handTimer = setTimeout(() => { hand.src = IMGS.hand_open; }, 180);
+  }
+  function zReact(key){
+    zEl.src = IMGS[key];
+    zEl.style.transform = 'scale(1.15)';
+    if(zResetTimer) clearTimeout(zResetTimer);
+    zResetTimer = setTimeout(() => {
+      zEl.src = IMGS.z_thinking;
+      zEl.style.transform = 'scale(1)';
+    }, 700);
+  }
+
+  function burst(x, y, kind){
+    const main = document.createElement('div');
+    main.className = kind ? 'gg-burst' : 'gg-crack';
+    main.textContent = kind ? '✨' : '💔';
+    main.style.left = (x - 18) + 'px';
+    main.style.top  = (y - 18) + 'px';
+    stage.appendChild(main);
+
+    const pop = document.createElement('div');
+    pop.className = `gg-pop ${kind ? 'kind' : 'mean'}`;
+    pop.textContent = kind ? '+1' : '-1';
+    pop.style.left = (x - 8) + 'px';
+    pop.style.top  = (y - 12) + 'px';
+    stage.appendChild(pop);
+
+    if(kind){
+      for(let i = 0; i < 5; i++){
+        const s = document.createElement('div');
+        s.className = 'gg-spark';
+        const angle = (Math.PI * 2 * i / 5) + Math.random() * 0.5;
+        const dist = 30 + Math.random() * 20;
+        s.style.left = (x - 4) + 'px';
+        s.style.top  = (y - 4) + 'px';
+        s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        stage.appendChild(s);
+        setTimeout(() => s.remove(), 720);
+      }
+    }
+    setTimeout(() => { main.remove(); pop.remove(); }, 800);
+  }
+
+  function finish(gameOver){
+    running = false;
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if(stage){
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerdown', onPointerDown);
+    }
+    words.forEach(w => w.el.remove());
+    words = [];
+
+    let score = Math.max(0, Math.min(TARGET_SCORE, kindGrabs - meanGrabs));
+    if(gameOver) score = Math.min(score, 5); // cap at 1-star tier on fail
+    results.grabgood = { score, total: TARGET_SCORE, kind: kindGrabs, mean: meanGrabs, missed: missedKind, gameOver: !!gameOver };
+    saveProgress();
+    renderComplete(score, !!gameOver);
+  }
+
+  function renderComplete(score, gameOver){
+    const total = TARGET_SCORE;
+    const tier = starTier(score, total);
+    const stars = '⭐'.repeat(tier);
+    const pct = Math.round(score / total * 100);
+    const heading = gameOver ? 'Too many slipped by!' : 'Round Complete!';
+    const msg = gameOver
+      ? `${missedKind} kind words drifted past Z's reach. Take a breath and try again — every kind word counts!`
+      : pct >= 90 ? 'Kindness BOSS! Your hand grabs only the good. ⚡💚'
+      : pct >= 60 ? 'Strong grab! Your kindness power is growing.'
+                  : 'Keep practicing — kindness gets stronger every round!';
+    const finaleBtn = allDone()
+      ? `<button class="start-btn" style="font-size:14px;padding:11px 28px" onclick="goTo('resultsScreen')">See Final Results 🏆</button>`
+      : '';
+    document.getElementById('grabgoodBody').innerHTML = `<div style="padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center;width:100%"><div class="complete-box"${gameOver ? ' style="border-color:#ffaa22"' : ''}>
+      <div class="stars">${stars}</div>
+      <h2${gameOver ? ' style="color:#ffaa22"' : ''}>${heading}</h2>
+      <p>${msg}</p>
+      <p style="margin-top:10px;color:var(--green2);font-weight:700">⚡ Kindness power: ${kindGrabs}</p>
+      <p style="color:#ff6644;font-weight:700">💔 Mean grabs: ${meanGrabs}</p>
+      <p style="color:#ffaa22;font-weight:700">💨 Missed: ${missedKind}</p>
+      <p style="margin-top:6px;color:var(--cyan);font-weight:700">Score: ${score}/${total}</p>
+      <div style="display:flex;gap:12px;margin-top:20px;justify-content:center;flex-wrap:wrap">
+        ${finaleBtn}
+        <button class="start-btn" style="font-size:14px;padding:11px 28px" onclick="grabgood.start()">Play Again 🔄</button>
+        <button class="start-btn" style="font-size:14px;padding:11px 28px" onclick="goTo('hubScreen')">Back to Hub 🏠</button>
+      </div>
+    </div></div>`;
+  }
+
+  return { start, stop };
+})();
+
+// ── COMPLETE SCREEN ───────────────────────────────────────────────────────────
+function starTier(score,total){
+  const pct=Math.round(score/total*100);
+  return pct>=90?3:pct>=60?2:1;
+}
+function complete(score,total,game){
+  results[game] = { score, total };
+  saveProgress();
+  const n=starTier(score,total);
+  const pct=Math.round(score/total*100);
+  const stars='⭐'.repeat(n);
+  const msgs={
+    leftout:{
+      hi:'You’re an empathy superstar! Maya is lucky to know someone like you.',
+      mid:'Good job! You’re learning what it means to be a real friend.',
+      lo:'Empathy takes practice. Every time you choose kindness, you get better at it.'
+    },
+    speakup:{
+      hi:'You’re a certified UPSTANDER! The world needs more people like you.',
+      mid:'Nice work! You’re learning how to use your voice for good.',
+      lo:'Being an upstander takes courage — and courage grows every time you try.'
+    },
+    nameit:{
+      hi:'Incredible! You can spot bullying like a pro. That skill protects you AND others.',
+      mid:'Good detective work! Keep learning — you’re building an important skill.',
+      lo:'Bullying can be tricky to spot. Keep learning — you’re getting better!'
+    },
+    feelings:{
+      hi:'Feelings detective level: EXPERT 🔍 You see what others miss — that’s real empathy.',
+      mid:'Nice work! You’re learning to read what people are really feeling underneath.',
+      lo:'Feelings can be tricky to read. Keep practicing — noticing is the first step to caring.'
+    }
+  };
+  const m=msgs[game];
+  const msg=pct>=90?m.hi:pct>=60?m.mid:m.lo;
+  const finaleBtn = allDone()
+    ? `<button class="start-btn" style="font-size:14px;padding:11px 28px" onclick="goTo('resultsScreen')">See Final Results 🏆</button>`
+    : '';
+  return `<div class="complete-box">
+    <div class="stars">${stars}</div>
+    <h2>Mission Complete!</h2>
+    <p>${msg}</p>
+    <p style="margin-top:8px;color:var(--cyan);font-weight:700">Score: ${score}/${total}</p>
+    <div style="display:flex;gap:12px;margin-top:20px;justify-content:center;flex-wrap:wrap">
+      ${finaleBtn}
+      <button class="start-btn" style="font-size:14px;padding:11px 28px" onclick="goTo('hubScreen')">Back to Hub 🏠</button>
+    </div>
+  </div>`;
+}
+
+function renderResults(){
+  const games = [
+    { key: 'leftout',  name: 'Nobody Sits Alone',  icon: '🍽️' },
+    { key: 'speakup',  name: 'Speak Up!',          icon: '📣' },
+    { key: 'feelings', name: 'Feelings Detective', icon: '💭' },
+    { key: 'nameit',   name: 'Name It!',           icon: '🔍' },
+    { key: 'grabgood', name: 'Grab the Good',      icon: '✋' },
+  ];
+  let totalStars = 0;
+  const rows = games.map(g => {
+    const r = results[g.key];
+    const n = starTier(r.score, r.total);
+    totalStars += n;
+    const scoreText = g.key === 'grabgood'
+      ? `${r.kind}⚡`
+      : `${r.score}/${r.total}`;
+    return `<div class="result-row">
+      <span class="r-icon">${g.icon}</span>
+      <span class="r-name">${g.name}</span>
+      <span class="r-stars">${'⭐'.repeat(n)}</span>
+      <span class="r-score">${scoreText}</span>
+    </div>`;
+  }).join('');
+  const overall = totalStars >= 13 ? 'Bullying-stopper extraordinaire! 🦸'
+                : totalStars >= 10 ? 'You’re a kindness champion in training!'
+                                   : 'You’re learning so much — keep going!';
+  document.getElementById('resultsBody').innerHTML = `<div class="complete-box">
+    <h2>All Missions Complete!</h2>
+    <div class="stars" style="font-size:30px;letter-spacing:3px;margin-top:8px">${'⭐'.repeat(totalStars)}</div>
+    <p style="color:var(--cyan);font-weight:700;margin:6px 0 14px">Total: ${totalStars} / 15 stars</p>
+    <div style="margin:14px 0">${rows}</div>
+    <p>${overall}</p>
+    <button class="start-btn" style="font-size:14px;padding:11px 28px;margin-top:18px" onclick="goTo('hubScreen')">Back to Hub 🏠</button>
+    <div><button class="reset-btn" onclick="resetProgress()">Start Fresh 🔄</button></div>
+  </div>`;
+}
+</script>
+</body>
+</html>
